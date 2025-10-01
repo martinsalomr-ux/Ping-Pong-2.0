@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro Ping Pong</title>
+    <meta name="description" content="Retro Ping Pong game for both single and multiplayer online with touchscreen functionality">
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎱</text></svg>"> 
+    
+    <style>
+        :root {
+            /* Colores */
+            --color-primary: #1a7c30; /* Verde Oscuro Principal */
+            --color-secondary: #f0f0f0; /* Blanco/Gris Claro */
+            --color-accent: #ffd700; /* Amarillo Destacado */
+            --color-text: #333333; /* Texto Oscuro */
+
+            /* Tipografía Estándar */
+            --font-family: 'Arial', sans-serif; 
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--color-secondary);
+            color: var(--color-text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            scroll-behavior: smooth;
+        }
+
+        h1, h2, h3 {
+            color: var(--color-primary);
+        }
+
+        .button {
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+            padding: 10px 20px;
+            border: 2px solid var(--color-primary);
+            border-radius: 5px;
+            text-decoration: none;
+            font-weight: bold;
+            display: inline-block;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+            cursor: pointer;
+        }
+
+        .button:hover {
+            background-color: var(--color-primary);
+            color: var(--color-secondary);
+        }
+
+        /* CSS para la Animación de Rebote (Título) */
+        @keyframes bounce-x {
+            0%, 100% { transform: translateX(0); }
+            50% { transform: translateX(20px); } 
+        }
+
+        .animated-title {
+            animation: bounce-x 2s infinite alternate ease-in-out;
+            display: inline-block; 
+        }
+
+        /* CSS para la Animación Fade-in (Secciones) */
+        .hidden-onload {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .fade-in-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    
+    <header id="hero" style="text-align: center; padding: 100px 20px; background-color: var(--color-primary);">
+        <h1 style="color: var(--color-accent); font-size: 4em; margin-bottom: 30px;" class="animated-title">
+            Retro Ping Pong
+        </h1>
+        
+        <div id="game-container" style="background-color: #000; border: 5px solid var(--color-secondary); max-width: 800px; margin: 0 auto; aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; color: var(--color-accent); font-size: 2em;">
+            [ Pantalla de Juego Pixelada Simulada ]
+        </div>
+
+        <div style="margin-top: 40px;">
+            <a href="#multiplayer" class="button">
+                Multiplayer Online
+            </a>
+            <a href="#singleplayer" class="button" style="margin-left: 20px;">
+                Single Player
+            </a>
+        </div>
+    </header>
+
+    <main>
+        
+        <section id="multiplayer" style="padding: 60px 20px; text-align: center;">
+            <h2 style="color: var(--color-primary);">Modo Multiplayer Online</h2>
+            <p>Compite con jugadores de todo el mundo. ¡Totalmente optimizado para **touchscreen**!</p>
+        </section>
+
+        <section id="singleplayer" style="padding: 60px 20px; text-align: center; background-color: var(--color-secondary);">
+            <h2 style="color: var(--color-primary);">Modo Single Player</h2>
+            <p>Afina tus habilidades contra la **IA retro** en múltiples niveles de dificultad.</p>
+        </section>
+
+    </main>
+
+    <footer style="padding: 20px; text-align: center; background-color: var(--color-secondary); color: var(--color-text); border-top: 1px solid #ccc;">
+        <p>
+            &copy; <span id="current-year"></span> Retro Ping Pong
+        </p>
+    </footer>
+
+    <script>
+        // 4. AÑO AUTOMÁTICO
+        function setCopyrightYear() {
+            const yearSpan = document.getElementById('current-year');
+            if (yearSpan) {
+                yearSpan.textContent = new Date().getFullYear();
+            }
+        }
+        setCopyrightYear(); // Ejecutar al cargar la página
+
+        // 1. SCROLL SUAVE
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href');
+                document.querySelector(targetId).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // 2. ANIMACIONES AL ENTRAR EN PANTALLA (Fade-in)
+        // Añadir la clase inicial para que estén ocultos
+        const sections = document.querySelectorAll('main section');
+        sections.forEach(section => {
+            section.classList.add('hidden-onload');
+        });
+
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('fade-in-visible');
+                    observer.unobserve(entry.target); 
+                }
+            });
+        }, {
+            threshold: 0.1 
+        });
+
+        sections.forEach(section => {
+            observer.observe(section);
+        });
+
+        // 3. EFECTO DE REBOTE Y COLOR EN BOTONES
+        document.querySelectorAll('.button').forEach(button => {
+            // Efecto de rebote al click (simulado con una clase temporal)
+            button.addEventListener('mousedown', function() {
+                this.style.transform = 'scale(0.95)'; // Pequeño efecto de hundimiento/rebote
+                this.style.backgroundColor = 'var(--color-primary)'; // Cambia a verde
+                this.style.color = 'var(--color-secondary)'; // Texto a blanco
+            });
+            
+            // Restaurar estado al soltar (y permitir que el CSS de hover actúe)
+            button.addEventListener('mouseup', function() {
+                this.style.transform = 'scale(1)';
+            });
+            
+            // Restaurar si el mouse se va antes de soltar (por si acaso)
+            button.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        });
+
+    </script>
+</body>
+</html>
